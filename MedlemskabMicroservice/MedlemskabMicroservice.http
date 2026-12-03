@@ -1,0 +1,6 @@
+@MedlemskabMicroservice_HostAddress = http://localhost:5285
+
+GET {{MedlemskabMicroservice_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
