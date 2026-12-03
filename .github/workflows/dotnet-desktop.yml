@@ -1,0 +1,38 @@
+name: MedlemskabCI
+
+on: 
+  push: 
+    branches: 
+      - main
+      - develop
+  pull_request:
+    branches: 
+      - main
+      - develop
+    
+    
+jobs: 
+  build-and-test: 
+    runs-on: ubuntu-latest
+    
+    steps: 
+      - name: Hent kode
+        uses: actions/checkout@v4
+        
+        
+      - name: Install .NET 
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Restore
+        run: dotnet restore Medlemskab.sln
+
+      - name: Build
+        run: dotnet build Medlemskab.sln --no-restore --configuration Release
+
+      - name: Kør tests
+        run: dotnet test Medlemskab.sln --no-build --configuration Release --verbosity normal
+      
+    
+  
