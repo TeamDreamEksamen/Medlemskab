@@ -4,5 +4,7 @@ namespace MedlemskabMicroservice.MedlemskabDTOer;
 
 public record OpdaterProfilDTO(
     string Navn,
-    KontaktOplysninger KontaktOplysninger
+    KontaktOplysninger KontaktOplysninger,
+    MedlemskabsType MedlemskabsType,
+    MedlemsStatus MedlemsStatus
     );

@@ -44,6 +44,8 @@ public class MedlemskabService : IMedlemskabService
         }
         medlem.Navn = dto.Navn;
         medlem.KontaktOplysninger = dto.KontaktOplysninger;
+        medlem.MedlemskabsType = dto.MedlemskabsType;
+        medlem.MedlemsStatus = dto.MedlemsStatus;
 
         await _medlemskabRepository.GemÆndringerAsync(medlem);
         return medlem;
