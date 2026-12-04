@@ -8,12 +8,9 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.12" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="MedlemskabDTOer\" />
-    <Folder Include="MedlemskabRepositories\" />
-    <Folder Include="MedlemskabServices\" />
+    <PackageReference Include="MongoDB.Bson" Version="3.14.1" />
+    <PackageReference Include="MongoDB.Driver" Version="3.14.1" />
+    <PackageReference Include="MongoDB.Driver.Core" Version="2.30.0" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,6 @@
 ﻿namespace MedlemskabMicroservice.Models;
 
-public enum MedlemSkabsType
+public enum MedlemskabsType
 {
     Digital=1,
     Core=2,
