@@ -2,7 +2,7 @@
 
 public enum MedlemsStatus
 {
+    Afmeldt=0,
     Aktivt=1,
     SatPåPause=2,
-    Afmeldt=3
 }
