@@ -1,3 +1,5 @@
+using MedlemskabMicroservice.MedlemskabRepositories;
+using MedlemskabMicroservice.MedlemskabServices;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
@@ -19,6 +21,10 @@ builder.Services.AddSingleton<IMongoClient>(db =>  new MongoClient(connectionStr
 
 builder.Services.AddSingleton<IMongoDatabase>(db => 
     db.GetRequiredService<IMongoClient>().GetDatabase(databaseName));
+
+
+builder.Services.AddSingleton<IMedlemskabRepository, MedlemskabRepository>();
+builder.Services.AddSingleton<IMedlemskabService, MedlemskabService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
