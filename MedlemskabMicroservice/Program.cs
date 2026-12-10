@@ -4,13 +4,36 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver;
+using System.Text;
+using MedlemskabMicroservice.MedlemskabMessaging;
+using RabbitMQ.AMQP.Client;
+using RabbitMQ.AMQP.Client.Impl;
 
 //Angiver Guid som standardformat hos driveren
 BsonSerializer.RegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
 
 var builder = WebApplication.CreateBuilder(args);
 
-//Opsætter connectionstring og database name
+//Opretter forbindelse til RabbitMQ
+ConnectionSettings settings = ConnectionSettingsBuilder.Create()
+    .Uri(new Uri(builder.Configuration["RabbitMQ:BrokerUri"]))
+    .ContainerId("tutorial-send")
+    .Build();
+
+IEnvironment environment = AmqpEnvironment.Create(settings);
+IConnection connection = await environment.CreateConnectionAsync();
+
+//Opretter kø med navnet "medlem-oprettet"
+IManagement management = connection.Management();
+IQueueSpecification queue = management.Queue("medlem-oprettet").Type(QueueType.QUORUM);
+await queue.DeclareAsync();
+
+//rabbitMQ connection registreret som service.
+builder.Services.AddSingleton(connection);
+builder.Services.AddSingleton<IRabbitMqPublisher, RabbitMqPublisher>();
+
+
+//Opsætter connectionstring og database navn
 var connectionString = builder.Configuration["MongoDB:ConnectionString"]
                        ?? throw new InvalidOperationException("MongoDb ConnectionString er ikke konfigureret");
 var databaseName = builder.Configuration["MongoDB:DatabaseName"] 
@@ -26,8 +49,9 @@ builder.Services.AddSingleton<IMongoDatabase>(db =>
 builder.Services.AddSingleton<IMedlemskabRepository, MedlemskabRepository>();
 builder.Services.AddSingleton<IMedlemskabService, MedlemskabService>();
 
+
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();

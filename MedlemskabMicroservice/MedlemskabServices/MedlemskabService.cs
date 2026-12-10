@@ -1,5 +1,7 @@
 ﻿using MedlemskabMicroservice.MedlemskabDTOer;
+using MedlemskabMicroservice.MedlemskabMessaging;
 using MedlemskabMicroservice.MedlemskabRepositories;
+using MedlemskabMicroservice.MessageEvents;
 using MedlemskabMicroservice.Models;
 
 
@@ -9,10 +11,12 @@ public class MedlemskabService : IMedlemskabService
 {
     
     private readonly IMedlemskabRepository _medlemskabRepository;
+    private readonly IRabbitMqPublisher _publisher;
 
-    public MedlemskabService(IMedlemskabRepository medlemskabRepository)
+    public MedlemskabService(IMedlemskabRepository medlemskabRepository,  IRabbitMqPublisher publisher)
     {
         _medlemskabRepository = medlemskabRepository;
+        _publisher = publisher;
     }
     
     
@@ -27,12 +31,21 @@ public class MedlemskabService : IMedlemskabService
         var medlem = new Medlemskab
         {
             MedlemsId = Guid.NewGuid(),
+            Navn = dto.Navn,
             KontaktOplysninger = dto.KontaktOplysninger,
-            MedlemskabsType = dto.MedlemskabsType,
-            Navn = dto.Navn
+            MedlemskabsType = dto.MedlemskabsType
+            
         };
         await _medlemskabRepository.OpretNytMedlemAsync(medlem);
+        var evt = new OpretMedlemEvent()
+        {
+            MedlemsId = medlem.MedlemsId,
+            Email = medlem.KontaktOplysninger.Email
+        };
+        await _publisher.PublishAsync(evt, "medlem-oprettet");
+            
         return medlem;
+        
     }
 
     public async Task<Medlemskab?> GemÆndringerAsync(Guid medlemsId, OpdaterProfilDTO dto)
