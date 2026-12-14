@@ -28,8 +28,9 @@ IManagement management = connection.Management();
 IQueueSpecification queue = management.Queue("medlem-oprettet").Type(QueueType.QUORUM);
 await queue.DeclareAsync();
 
-//Opretter et topic til køen for hold.
-//Binder "HoldQueue" til besked exchangen, så den modtager alle beskeder med routing key "hold.*"
+// Deklarerer en topic exchange til "hold-events".
+// Binder den eksisterende kø HoldQueue til exchangen, så køen modtager
+// alle beskeder, hvis routing key matcher "hold.*" 
 await management.Exchange("hold-events")
     .Type(ExchangeType.TOPIC)
     .DeclareAsync();
@@ -40,12 +41,35 @@ await management.Binding()
     .Key("hold.*")
     .BindAsync();
 
+//Binding til progression
+await management.Exchange("progression-events")
+    .Type(ExchangeType.TOPIC)
+    .DeclareAsync();
+
+await management.Binding()
+    .SourceExchange("progression-events")
+    .DestinationQueue("ProgressionQueue")
+    .Key("progression.*")
+    .BindAsync();
+
+//Binding til identity
+await management.Exchange("identity-events")
+    .Type(ExchangeType.TOPIC)
+    .DeclareAsync();
+
+await management.Binding()
+    .SourceExchange("identity-events")
+    .DestinationQueue("IdentityQueue")
+    .Key("identity.*")
+    .BindAsync();
+
 
 //rabbitMQ connection registreret som service.
 builder.Services.AddSingleton(connection);
 builder.Services.AddSingleton<IRabbitMqPublisher, RabbitMqPublisher>();
 builder.Services.AddHostedService<HoldTilmeldtConsumer>();
-
+builder.Services.AddHostedService<TræningsLogOprettetConsumer>();
+builder.Services.AddHostedService<IdentityOprettetConsumer>();
 
 //Opsætter connectionstring og database navn
 var connectionString = builder.Configuration["MongoDB:ConnectionString"]
