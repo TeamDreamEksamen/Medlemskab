@@ -1,13 +1,13 @@
 services:
-  FitlifeMedlemskab:
+  FitLifeDigital:
     image: mongo:latest
-    container_name: mongoDbMedlemSkab
+    container_name: FitLifeMongo
     restart: always
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: secret123
     ports:
-      - "27019:27017"
+      - "27017:27017"
     volumes:
       - mongo-medlemskab-data:/data/db
 
