@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using System.Text.Json;
+using MedlemskabMicroservice.MedlemskabRepositories;
 using RabbitMQ.AMQP.Client;
 
 namespace MedlemskabMicroservice.MedlemskabMessaging;
@@ -7,6 +8,7 @@ namespace MedlemskabMicroservice.MedlemskabMessaging;
 public class IdentityOprettetConsumer : BackgroundService
 {
     private readonly IConnection _connection;
+   
 
     public IdentityOprettetConsumer(IConnection connection)
     {
@@ -29,6 +31,7 @@ public class IdentityOprettetConsumer : BackgroundService
                 }
                 ctx.Accept();
                 return Task.CompletedTask;
+                
             }).BuildAndStartAsync();
     }
     public record OpretEvent(Guid Id, Guid MedlemsId, string FullName);

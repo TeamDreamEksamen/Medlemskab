@@ -112,8 +112,6 @@ try
 
     var app = builder.Build();
     
-    //Healthcheck
-    app.MapHealthChecks("/Health");
 // Configure the HTTP request pipeline.
     if (app.Environment.IsDevelopment())
     {
