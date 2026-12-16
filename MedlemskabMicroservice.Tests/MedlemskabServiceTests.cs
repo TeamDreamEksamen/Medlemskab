@@ -1,4 +1,5 @@
 using MedlemskabMicroservice.MedlemskabDTOer;
+using MedlemskabMicroservice.MedlemskabMessaging;
 using MedlemskabMicroservice.MedlemskabRepositories;
 using MedlemskabMicroservice.MedlemskabServices;
 using MedlemskabMicroservice.Models;
@@ -11,13 +12,15 @@ public class MedlemskabServiceTests
 {
     private Mock<IMedlemskabRepository> _repositoryMock = null!;
     private MedlemskabService _service = null!;
+    private Mock<IRabbitMqPublisher> _producerMock = null;
 
     // Kører før hver test, så hver test får en frisk mock og service.
     [TestInitialize]
     public void Setup()
     {
         _repositoryMock = new Mock<IMedlemskabRepository>();
-        _service = new MedlemskabService(_repositoryMock.Object);
+        _producerMock = new Mock<IRabbitMqPublisher>();
+        _service = new MedlemskabService(_repositoryMock.Object, _producerMock.Object);
     }
 
     private static KontaktOplysninger LavKontaktOplysninger() => new()

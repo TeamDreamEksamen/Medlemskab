@@ -1,7 +1,7 @@
 services:
-  FitLifeDigital:
+  FitlifeMedlemskab:
     image: mongo:latest
-    container_name: FitLifeMongo
+    container_name: mongoDbMedlemskab
     restart: always
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
@@ -13,4 +13,4 @@ services:
 
 volumes:
   mongo-medlemskab-data:
-    driver: local
+    driver: local 
