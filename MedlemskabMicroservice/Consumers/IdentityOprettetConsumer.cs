@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using System.Text.Json;
 using MedlemskabMicroservice.MedlemskabRepositories;
+using MedlemskabMicroservice.Models;
 using RabbitMQ.AMQP.Client;
 
 namespace MedlemskabMicroservice.MedlemskabMessaging;
@@ -8,31 +9,58 @@ namespace MedlemskabMicroservice.MedlemskabMessaging;
 public class IdentityOprettetConsumer : BackgroundService
 {
     private readonly IConnection _connection;
-   
+    private readonly IServiceScopeFactory _scopeFactory;
 
-    public IdentityOprettetConsumer(IConnection connection)
+    public IdentityOprettetConsumer(IConnection connection, IServiceScopeFactory scopeFactory)
     {
         _connection = connection;
+        _scopeFactory = scopeFactory;
     }
-    
-    
-    protected async override Task ExecuteAsync(CancellationToken stoppingToken)
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         IConsumer consumer = await _connection.ConsumerBuilder()
             .Queue("IdentityQueue")
-            .MessageHandler((ctx, msg) =>
+            .MessageHandler(async (ctx, msg) =>
             {
-                string json = Encoding.UTF8.GetString(msg.Body());
-                Console.WriteLine($"Besked modtaget: {json}");
+                try
                 {
-                    var evt = JsonSerializer.Deserialize<OpretEvent>(json);
-                    Console.WriteLine(
-                        $"Identitet: {evt.Id} og MedlemsId: {evt.MedlemsId} er oprettet for {evt.FullName}");
+                    string json = Encoding.UTF8.GetString(msg.Body());
+                    Console.WriteLine($"Besked modtaget: {json}");
+
+                    // Deserialiserer med CaseInsensitive, så "id" og "Id" begge virker
+                    var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                    var evt = JsonSerializer.Deserialize<OpretEvent>(json, options);
+
+                    if (evt is not null && evt.Id != Guid.Empty)
+                    {
+                        using var scope = _scopeFactory.CreateScope();
+                        var medlemRepo = scope.ServiceProvider.GetRequiredService<IMedlemskabRepository>();
+
+                        // Opretter nyt Medlemskab-objekt ud fra det modtagne Id
+                        var nytMedlem = new Medlemskab
+                        {
+                            MedlemsId = evt.Id 
+                            // Tilføj evt. standardværdier her, hvis din model kræver det
+                        };
+
+                        await medlemRepo.OpretNytMedlemAsync(nytMedlem);
+                        Console.WriteLine($"Medlem oprettet i MongoDB med Id: {evt.Id}");
+                    }
+
+                    ctx.Accept();
                 }
-                ctx.Accept();
-                return Task.CompletedTask;
-                
-            }).BuildAndStartAsync();
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Fejl ved oprettelse af medlem: {ex.Message}");
+                    // Overvej ctx.Discard() eller ctx.Requeue() afhængigt af fejlhåndtering
+                }
+            })
+            .BuildAndStartAsync();
+
+        await Task.Delay(Timeout.Infinite, stoppingToken);
     }
-    public record OpretEvent(Guid Id, Guid MedlemsId, string FullName);
+
+    // Kun Id modtages nu i beskeden
+    public record OpretEvent(Guid Id);
 }
