@@ -83,7 +83,7 @@ public class MedlemskabServiceTests
     public async Task OpretNytMedlemAsync_ToOprettelser_GiverForskelligeMedlemsId()
     {
         // Arrange
-        var dto = new OpretMedlemDTO("Carl Carlsen", LavKontaktOplysninger(), MedlemskabsType.Digital);
+        var dto = new OpretMedlemDTO(new Guid(), "Carl Carlsen", LavKontaktOplysninger(), MedlemskabsType.Digital);
 
         // Act
         var forste = await _service.OpretNytMedlemAsync(dto);

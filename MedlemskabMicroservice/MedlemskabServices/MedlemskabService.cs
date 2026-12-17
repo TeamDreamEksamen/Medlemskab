@@ -30,7 +30,7 @@ public class MedlemskabService : IMedlemskabService
     {
         var medlem = new Medlemskab
         {
-            MedlemsId = Guid.NewGuid(),
+            MedlemsId = dto.MedlemsId != Guid.Empty ? dto.MedlemsId : Guid.NewGuid(),
             Navn = dto.Navn,
             KontaktOplysninger = dto.KontaktOplysninger,
             MedlemskabsType = dto.MedlemskabsType

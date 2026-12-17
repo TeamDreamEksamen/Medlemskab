@@ -40,8 +40,13 @@ public class IdentityOprettetConsumer : BackgroundService
                         // Opretter nyt Medlemskab-objekt ud fra det modtagne Id
                         var nytMedlem = new Medlemskab
                         {
-                            MedlemsId = evt.Id 
-                            // Tilføj evt. standardværdier her, hvis din model kræver det
+                            MedlemsId = evt.Id,
+                            Navn =  evt.FullName,
+                            KontaktOplysninger = new KontaktOplysninger
+                            {
+                                Email =  evt.Email,
+                            }
+                           
                         };
 
                         await medlemRepo.OpretNytMedlemAsync(nytMedlem);
@@ -53,7 +58,7 @@ public class IdentityOprettetConsumer : BackgroundService
                 catch (Exception ex)
                 {
                     Console.WriteLine($"Fejl ved oprettelse af medlem: {ex.Message}");
-                    // Overvej ctx.Discard() eller ctx.Requeue() afhængigt af fejlhåndtering
+                    
                 }
             })
             .BuildAndStartAsync();
@@ -62,5 +67,5 @@ public class IdentityOprettetConsumer : BackgroundService
     }
 
     // Kun Id modtages nu i beskeden
-    public record OpretEvent(Guid Id);
+    public record OpretEvent(Guid Id, string FullName, string Email);
 }
