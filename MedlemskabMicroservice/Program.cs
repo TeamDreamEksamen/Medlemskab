@@ -42,6 +42,11 @@ try
     IQueueSpecification queue = management.Queue("medlem-oprettet").Type(QueueType.QUORUM);
     await queue.DeclareAsync();
 
+// ---------- Opretter IdentityQueue ----------
+    IManagement management = connection.Management();
+    IQueueSpecification queue = management.Queue("IdentityQueue").Type(QueueType.QUORUM);
+    await queue.DeclareAsync();
+
 // Deklarerer en topic exchange til "hold-events".
 // Binder den eksisterende kø HoldQueue til exchangen, så køen modtager
 // alle beskeder, hvis routing key matcher "hold.*" 
