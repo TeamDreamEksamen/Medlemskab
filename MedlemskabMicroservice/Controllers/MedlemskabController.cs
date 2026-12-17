@@ -1,9 +1,11 @@
 ﻿using MedlemskabMicroservice.MedlemskabDTOer;
 using MedlemskabMicroservice.MedlemskabServices;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MedlemskabMicroservice.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("[controller]")]
 public class MedlemskabController : ControllerBase
